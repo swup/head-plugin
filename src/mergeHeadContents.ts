@@ -1,4 +1,4 @@
-type ElementCollection = { el: Element; index?: number }[];
+type ElementCollection = { el: Element; next?: Element | null }[];
 
 export default function mergeHeadContents(
 	currentHead: HTMLHeadElement,
@@ -18,12 +18,13 @@ export default function mergeHeadContents(
 		.filter(({ el }) => !shouldPersist(el))
 		.forEach(({ el }) => currentHead.removeChild(el));
 
-	// Insert tag *after* previous version of itself to preserve JS variable scope and CSS cascade
+	// Insert tag before the next tag that stays in place, i.e. *after* any persisted previous
+	// version of itself, to preserve JS variable scope and CSS cascade
 	const newAddTags = addTags
 		.filter(({ el }) => shouldManageTag(el))
 		.map((tag) => {
 			let newEl = tag.el.cloneNode(true) as Element;
-			currentHead.insertBefore(newEl, currentHead.children[(tag.index || 0) + 1] || null);
+			currentHead.insertBefore(newEl, tag.next || null);
 
 			return { ...tag, el: newEl };
 		});
@@ -45,10 +46,14 @@ function getTagsToRemove(currentEls: Element[], newEls: Element[]): ElementColle
 }
 
 function getTagsToAdd(currentEls: Element[], newEls: Element[]): ElementCollection {
-	return newEls.reduce((tags, el, index) => {
-		const isAmongCurrent = currentEls.some((currentEl) => compareTags(el, currentEl));
-		if (!isAmongCurrent) {
-			tags.push({ el, index });
+	let next: Element | null = null;
+	return newEls.reduceRight((tags, el, index) => {
+		const currentEl = currentEls.find((currentEl) => compareTags(el, currentEl));
+		if (!currentEl) {
+			tags.unshift({ el, next });
+		} else if (newEls.findIndex((newEl) => compareTags(newEl, el)) === index) {
+			// Only the first of several identical tags marks a position
+			next = currentEl;
 		}
 		return tags;
 	}, [] as ElementCollection);

@@ -6,7 +6,7 @@ exports[`mergeHeadContents > does not remove persistent tags 1`] = `"<link rel="
 
 exports[`mergeHeadContents > keeps tags present in new head and current head 1`] = `"<link rel="next" content="/">"`;
 
-exports[`mergeHeadContents > keeps the right order of tags 1`] = `"<link rel="1"><link rel="2"><link rel="6"><link rel="5">"`;
+exports[`mergeHeadContents > keeps the right order of tags 1`] = `"<link rel="1"><link rel="6"><link rel="2"><link rel="5">"`;
 
 exports[`mergeHeadContents > leaves title tags alone 1`] = `"<meta name="a" content="b">"`;
 
