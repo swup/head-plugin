@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.3.2] - 2026-12-26
+
+- Fix order of new head tags (@Paxency)
+
 ## [2.3.1] - 2024-11-14
 
 - Fix timeout issue with dynamically loaded stylesheets @benjaminrobinet @Nam-Hai
@@ -55,6 +59,7 @@
 
 - Initial release
 
+[2.3.2]: https://github.com/swup/head-plugin/releases/tag/2.3.2
 [2.3.1]: https://github.com/swup/head-plugin/releases/tag/2.3.1
 [2.3.0]: https://github.com/swup/head-plugin/releases/tag/2.3.0
 [2.2.1]: https://github.com/swup/head-plugin/releases/tag/2.2.1
