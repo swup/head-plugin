@@ -48,6 +48,38 @@ describe('mergeHeadContents', () => {
 		expect(head.innerHTML).toMatchSnapshot();
 	});
 
+	it.each([
+		['replaced', 'base old theme', 'base new theme'],
+		['replaced at the start', 'old base theme', 'new base theme'],
+		['inserted', 'base theme', 'base new theme'],
+		['interleaved', 'a b c', 'a x b y c z'],
+		['consecutive', 'a b', 'a x y b']
+	])('matches the order of the new head for %s tags', (_, current, incoming) => {
+		const links = (rels: string) =>
+			rels.replace(/\w+ ?/g, (rel) => `<link rel="${rel.trim()}">`);
+		const head = mergeHeads(links(current), links(incoming));
+		expect(head.innerHTML).toBe(links(incoming));
+	});
+
+	it('keeps the right order if the new head repeats a tag', () => {
+		const head = mergeHeads(
+			'<link rel="a"><link rel="b">',
+			'<link rel="a"><link rel="b"><link rel="c"><link rel="a">'
+		);
+		expect(head.innerHTML).toBe('<link rel="a"><link rel="b"><link rel="c">');
+	});
+
+	it('inserts new tags after persisted previous versions', () => {
+		const head = mergeHeads(
+			'<link rel="base"><style>old</style><link rel="theme">',
+			'<link rel="base"><style>new</style><link rel="theme">',
+			{ shouldPersist: (el) => el.matches('style') }
+		);
+		expect(head.innerHTML).toBe(
+			'<link rel="base"><style>old</style><style>new</style><link rel="theme">'
+		);
+	});
+
 	it('leaves title tags alone', () => {
 		const head = mergeHeads(
 			'<meta name="a" content="b">',
